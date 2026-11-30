@@ -1,0 +1,182 @@
+.almanar-select {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+.almanar-select[data-open="true"] {
+    z-index: 80;
+}
+.almanar-select-native {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+.almanar-select-btn {
+    width: 100%;
+    min-height: 46px;
+    padding: .55rem .9rem;
+    border-radius: .65rem;
+    border: 1.5px solid #cbb189;
+    background: #fffdf9;
+    color: var(--ink);
+    font: inherit;
+    font-size: .95rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    text-align: start;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(100, 66, 19, .04);
+    transition: border-color .2s ease,
+                background-color .2s ease,
+                box-shadow .24s cubic-bezier(.22, 1, .36, 1),
+                transform .24s cubic-bezier(.22, 1, .36, 1);
+}
+.almanar-select-btn:hover {
+    border-color: var(--olive);
+    background: #fff;
+    box-shadow: 0 5px 14px rgba(35, 50, 19, .08);
+}
+.almanar-select-btn:active {
+    transform: scale(.995);
+}
+.almanar-select-btn:focus-visible,
+.almanar-select[data-open="true"] .almanar-select-btn {
+    outline: none;
+    border-color: var(--olive);
+    background: #fff;
+    box-shadow: 0 0 0 3.5px rgba(52, 69, 29, .15);
+}
+.almanar-select.has-value .almanar-select-btn {
+    background: #f4f7ec;
+    border-color: rgba(52, 69, 29, .55);
+    color: var(--olive-dark);
+    font-weight: 700;
+}
+.almanar-select-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.almanar-select-chevron {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    color: var(--olive);
+    transition: transform .26s cubic-bezier(.22, 1, .36, 1);
+}
+.almanar-select[data-open="true"] .almanar-select-chevron {
+    transform: rotate(180deg);
+}
+.almanar-select-menu {
+    position: absolute;
+    top: calc(100% + .4rem);
+    inset-inline: 0;
+    z-index: 90;
+    list-style: none;
+    margin: 0;
+    padding: .4rem;
+    max-height: 16rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: .85rem;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    box-shadow: 0 14px 32px rgba(35, 50, 19, .18), 0 2px 6px rgba(100, 66, 19, .08);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-6px) scale(.98);
+    transform-origin: top center;
+    transition: opacity .24s cubic-bezier(.22, 1, .36, 1),
+                transform .24s cubic-bezier(.22, 1, .36, 1),
+                visibility 0s linear .24s;
+}
+.almanar-select.is-dropup .almanar-select-menu {
+    top: auto;
+    bottom: calc(100% + .4rem);
+    transform: translateY(6px) scale(.98);
+    transform-origin: bottom center;
+}
+.almanar-select[data-open="true"] .almanar-select-menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    transition: opacity .24s cubic-bezier(.22, 1, .36, 1),
+                transform .24s cubic-bezier(.22, 1, .36, 1),
+                visibility 0s linear 0s;
+}
+.almanar-select-menu::-webkit-scrollbar { width: 6px; }
+.almanar-select-menu::-webkit-scrollbar-thumb { background: #d6c09a; border-radius: 999px; }
+.almanar-select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    min-height: 40px;
+    padding: .5rem .8rem;
+    border-radius: .55rem;
+    color: var(--ink);
+    font-size: .92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color .18s cubic-bezier(.22, 1, .36, 1),
+                color .18s ease,
+                transform .18s cubic-bezier(.22, 1, .36, 1);
+}
+.almanar-select-option + .almanar-select-option {
+    margin-top: .15rem;
+}
+.almanar-select-option:hover,
+.almanar-select-option.is-focused {
+    background: #f7eed9;
+    color: var(--olive-dark);
+    transform: translateX(-2px);
+}
+.almanar-select-option:active {
+    transform: scale(.985);
+}
+.almanar-select-option.is-selected {
+    background: #e6edd8;
+    color: var(--olive-dark);
+    font-weight: 800;
+}
+.almanar-select-check {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    color: var(--olive);
+    opacity: 0;
+    transform: scale(.7);
+    transition: opacity .2s ease, transform .22s cubic-bezier(.22, 1, .36, 1);
+}
+.almanar-select-option.is-selected .almanar-select-check {
+    opacity: 1;
+    transform: scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+    .almanar-select-btn,
+    .almanar-select-chevron,
+    .almanar-select-menu,
+    .almanar-select-option,
+    .almanar-select-check {
+        transition: none;
+    }
+    .almanar-select-btn:active,
+    .almanar-select-option:hover,
+    .almanar-select-option.is-focused,
+    .almanar-select-option:active {
+        transform: none;
+    }
+}

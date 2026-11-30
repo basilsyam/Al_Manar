@@ -1,0 +1,71 @@
+Options -Indexes
+
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+    AddType font/woff2 .woff2
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # منع الوصول المباشر للملفات والمجلدات الداخلية والحساسة
+    RewriteRule ^(?:app|config|database|includes|review|scripts|storage|tests)(?:/|$) - [R=404,L]
+    RewriteRule (?:^|/)\.(?!well-known/) - [R=404,L]
+    RewriteRule \.(?:sql|log|bak|md|lock)$ - [R=404,NC,L]
+
+    # إخفاء اسم ملف الإدارة المباشر وإغلاق التخمين المباشر في الجذر والمجلدات الفرعية
+    RewriteCond %{THE_REQUEST} \s/\S*admin-entry\.php(?:[\s?]|$) [NC]
+    RewriteRule ^ - [R=404,L]
+
+    # مسارات لوحة الإدارة النظيفة
+    RewriteCond %{QUERY_STRING} (^|&)page=category-manage(&|$)
+    RewriteRule ^manage/?$ admin-entry.php?page=category-manage [QSA,L]
+    RewriteRule ^manage/?$ admin-entry.php?page=login [QSA,L]
+    RewriteRule ^manage/(login|logout|dashboard|account)/?$ admin-entry.php?page=$1 [QSA,L]
+    RewriteRule ^manage/scholarships/create/?$ admin-entry.php?page=scholarship-create [QSA,L]
+    RewriteRule ^manage/scholarships/([1-9][0-9]*)/edit/?$ admin-entry.php?page=scholarship-edit&id=$1 [QSA,L]
+
+    # مسارات الموقع العامة النظيفة
+    RewriteRule ^scholarships/?$ index.php?page=scholarships [QSA,L]
+    RewriteRule ^scholarships?/([1-9][0-9]*)/?$ index.php?page=scholarship&id=$1 [QSA,L]
+    RewriteRule ^about/?$ about.php [QSA,L]
+    RewriteRule ^offline/?$ index.php?page=offline [L]
+</IfModule>
+
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json application/manifest+json image/svg+xml
+    </IfModule>
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType application/manifest+json "access plus 1 day"
+    ExpiresByType font/ttf "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+    <FilesMatch "\.(css|js|ttf|woff2|webp|png|jpe?g)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+
+    <Files "sw.js">
+        Header set Cache-Control "no-cache, must-revalidate"
+        Header set Service-Worker-Allowed "/"
+    </Files>
+
+    <Files "manifest.webmanifest">
+        Header set Cache-Control "public, max-age=86400"
+    </Files>
+</IfModule>

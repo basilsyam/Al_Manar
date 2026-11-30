@@ -1,0 +1,9 @@
+Options -Indexes -ExecCGI
+SetHandler default-handler
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+</IfModule>
+Require all denied
+<FilesMatch "^[a-f0-9]{32}\.(jpg|png|webp)$">
+    Require all granted
+</FilesMatch>

@@ -1,0 +1,46 @@
+{
+  "id": "/",
+  "name": "المنار — منح دراسية للطلبة الفلسطينيين",
+  "short_name": "المنار",
+  "description": "نجمع لك المنح الحكومية من حول العالم، ونوضّح شروطها ومواعيدها بالعربي، لتصل إلى رابط التقديم الرسمي.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#fff9eb",
+  "theme_color": "#34451d",
+  "icons": [
+    {
+      "src": "/assets/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "تصفّح المنح",
+      "short_name": "المنح",
+      "url": "/scholarships"
+    },
+    {
+      "name": "حول المنار",
+      "short_name": "حول المنار",
+      "url": "/about"
+    }
+  ]
+}

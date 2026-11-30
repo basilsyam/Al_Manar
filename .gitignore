@@ -1,0 +1,25 @@
+# أسرار الاتصال والبيئة
+/.env
+/.env.*
+/config/database.php
+/config/database.local.php
+
+# السجلات والنسخ الاحتياطية والصور المرفوعة
+/storage/logs/*.log*
+/storage/logs/*.lock
+/storage/backups/*.sql
+/storage/backups/*.sql.partial
+/uploads/scholarships/*.jpg
+/uploads/scholarships/*.jpeg
+/uploads/scholarships/*.png
+/uploads/scholarships/*.webp
+
+# ملفات المراجعة ونظام التشغيل
+/review/
+.DS_Store
+Thumbs.db
+
+# الحفاظ على ملفات الحماية .htaccess والهياكل متتبعة
+!.htaccess
+!*/.htaccess
+!/*/*/.htaccess

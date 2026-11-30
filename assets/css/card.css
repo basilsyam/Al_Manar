@@ -1,0 +1,197 @@
+.scholarship-card {
+    display: flex;
+    flex-direction: column;
+    background: #fcf4e3;
+    border: 1px solid #d7c7a7;
+    border-radius: .85rem;
+    padding: clamp(.7rem, 1.4vw, .9rem);
+    box-shadow: 0 2px 10px #6442130b;
+    transition: transform .26s cubic-bezier(.22, 1, .36, 1),
+                box-shadow .26s cubic-bezier(.22, 1, .36, 1),
+                border-color .2s ease;
+    animation: almanarCardIn .28s cubic-bezier(.22, 1, .36, 1) backwards;
+    min-width: 0;
+}
+.scholarship-card:nth-child(2) { animation-delay: 35ms; }
+.scholarship-card:nth-child(3) { animation-delay: 70ms; }
+.scholarship-card:nth-child(4) { animation-delay: 105ms; }
+@keyframes almanarCardIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.scholarship-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 26px rgba(100, 66, 19, .14);
+    border-color: #b89e74;
+}
+.scholarship-card.is-preview {
+    animation: none;
+}
+
+.card-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    border-radius: .55rem;
+    overflow: hidden;
+    background: #efe3c8;
+    margin-bottom: .65rem;
+}
+.card-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    transition: transform .42s cubic-bezier(.22, 1, .36, 1);
+}
+.scholarship-card:not(.is-preview):hover .card-media img {
+    transform: scale(1.035);
+}
+.card-media [hidden],
+.card-body [hidden] {
+    display: none !important;
+}
+.card-placeholder {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    position: relative;
+    background: #efe3c8;
+    color: var(--olive-dark);
+}
+.card-placeholder svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.card-placeholder span {
+    position: relative;
+    font-weight: 800;
+    font-size: .92rem;
+    opacity: .65;
+}
+
+.card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .35rem;
+    min-width: 0;
+}
+
+.card-meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: .82rem;
+    line-height: 1.4;
+}
+
+.card-title {
+    margin: 0;
+    color: var(--olive-dark);
+    font-family: var(--font-display, "El Messiri", Cairo, Tahoma, Arial, sans-serif);
+    font-size: 1.06rem;
+    font-weight: 700;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+    margin-top: .05rem;
+}
+.funding-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: .12rem .6rem;
+    border-radius: 999px;
+    background: #eaeed7;
+    border: 1px solid #d4dcba;
+    color: var(--olive-dark);
+    font-size: .78rem;
+    font-weight: 700;
+    line-height: 1.45;
+    transition: background-color .2s ease, border-color .2s ease, transform .2s cubic-bezier(.22, 1, .36, 1);
+}
+
+.card-deadline {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin: .15rem 0 0;
+    color: var(--muted);
+    font-size: .84rem;
+    line-height: 1.45;
+}
+.card-deadline.is-expired {
+    color: var(--rust-dark);
+    font-weight: 700;
+}
+.deadline-icon {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    color: var(--olive);
+}
+.card-deadline.is-expired .deadline-icon {
+    color: var(--rust-dark);
+}
+
+.card-action {
+    margin-top: auto;
+    padding-top: .7rem;
+}
+.card-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    padding: .42rem .9rem;
+    border-radius: .6rem;
+    border: 1.5px solid var(--olive);
+    background: var(--surface);
+    color: var(--olive-dark);
+    font-size: .88rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgba(35, 50, 19, .05);
+    transition: transform .24s cubic-bezier(.22, 1, .36, 1),
+                background-color .2s ease,
+                color .2s ease,
+                border-color .2s ease,
+                box-shadow .24s cubic-bezier(.22, 1, .36, 1);
+}
+.card-btn:hover,
+.card-btn:focus-visible {
+    background: var(--olive);
+    border-color: var(--olive);
+    color: #fff9eb;
+    transform: translateY(-1.5px);
+    box-shadow: 0 6px 14px rgba(35, 50, 19, .15);
+}
+.card-btn:active { transform: translateY(0) scale(.985); }
+@media (prefers-reduced-motion: reduce) {
+    .scholarship-card, .card-media img, .funding-pill, .card-btn {
+        transition: none;
+        animation: none;
+    }
+    .scholarship-card:hover,
+    .scholarship-card:not(.is-preview):hover .card-media img,
+    .card-btn:hover,
+    .card-btn:active { transform: none; }
+}
+.scholarship-card.is-preview .card-btn {
+    cursor: default;
+}
+.scholarship-card.is-preview .card-btn:hover {
+    background: var(--surface);
+    color: var(--olive-dark);
+}
