@@ -6,6 +6,31 @@ use App\Core\SearchLimiter;
 use App\Modules\Categories\CategoryRepository;
 use App\Modules\Scholarships\PublicScholarshipRepository;
 
+if (array_key_exists('scholarship_image', $_GET)) {
+    $name = $_GET['scholarship_image'];
+    if (!is_string($name) || !preg_match('/\A[a-f0-9]{32}\.(jpg|png|webp)\z/', $name, $match)) {
+        http_response_code(404);
+        exit;
+    }
+    if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
+        header('Allow: GET, HEAD', true, 405);
+        exit;
+    }
+    $path = __DIR__ . '/uploads/scholarships/' . $name;
+    if (!is_file($path) || !is_readable($path) || !filesize($path)) {
+        http_response_code(404);
+        exit;
+    }
+    $types = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
+    header('Content-Type: ' . $types[$match[1]]);
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: public, max-age=604800');
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        readfile($path);
+    }
+    exit;
+}
+
 require_once __DIR__ . '/app/Core/bootstrap.php';
 
 $renderError = static function (int $statusCode, string $errorTitle, string $errorMessage): never {
@@ -41,6 +66,24 @@ $today = (new DateTimeImmutable('now', new DateTimeZone('Asia/Hebron')))
     ->format('Y-m-d');
 
 $scholarship = null;
+$sort = $_GET['deadline_order'] ?? '';
+if (!in_array($sort, ['', 'farthest'], true)) {
+    $renderError(400, 'ترتيب غير صالح', 'اختر ترتيبًا من القائمة.');
+}
+
+if ($page === 'scholarships' && array_diff_key($_GET, ['page' => true]) === []) {
+    $landing = \App\Modules\Scholarships\PublicLandingData::get($today);
+    $categoryTypes = $landing['categoryTypes'];
+    $groups = $landing['groups'];
+    $cardCategories = $landing['cardCategories'];
+    $hasNext = count($landing['rows']) > PublicScholarshipRepository::PAGE_SIZE;
+    $rows = array_slice($landing['rows'], 0, PublicScholarshipRepository::PAGE_SIZE);
+    $search = '';
+    $filters = $returnQuery = [];
+    $number = 1;
+    require __DIR__ . '/app/Modules/Scholarships/public-view.php';
+    return;
+}
 
 if (!SearchLimiter::allow(almanar_client_ip())) {
     almanar_log_security('public_rate_limited');
@@ -131,6 +174,9 @@ if ($page === 'scholarship') {
 
     // استعادة البحث والفلاتر ورقم الصفحة من المعاملات المسموحة فقط.
     $backParams = [];
+    if ($sort !== '') {
+        $backParams['deadline_order'] = $sort;
+    }
     $rawQ = $_GET['q'] ?? '';
     if (is_string($rawQ) && strlen($rawQ) <= 600) {
         $cleanQ = preg_replace('/\s+/u', ' ', trim($rawQ)) ?? trim($rawQ);
@@ -152,6 +198,9 @@ if ($page === 'scholarship') {
     $backToResultsUrl = almanar_url('/scholarships', $backParams) . '#scholarships';
 } else {
     [$search, $filters, $number, $returnQuery] = $parseSearchParams($_GET);
+    if ($sort !== '') {
+        $returnQuery['deadline_order'] = $sort;
+    }
 
     $isPartial = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'almanar-results';
     $groups = [];
@@ -161,7 +210,7 @@ if ($page === 'scholarship') {
         }
     }
 
-    $rows = PublicScholarshipRepository::search($today, $search, $filters, $number);
+    $rows = PublicScholarshipRepository::search($today, $search, $filters, $number, $sort === 'farthest');
     $hasNext = count($rows) > PublicScholarshipRepository::PAGE_SIZE;
     $rows = array_slice($rows, 0, PublicScholarshipRepository::PAGE_SIZE);
     $cardCategories = PublicScholarshipRepository::cardCategories(array_column($rows, 'id'));

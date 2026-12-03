@@ -313,8 +313,8 @@ $escape = static fn($value): string => htmlspecialchars(
                             alt="<?= $escape($person['alt']) ?>"
                             width="400"
                             height="480"
-                            decoding="sync"
-                            fetchpriority="high"
+                            decoding="async"
+                            loading="<?= $index === 0 ? 'eager' : 'lazy' ?>"
                         >
                     </picture>
                 </div>
@@ -333,7 +333,7 @@ $escape = static fn($value): string => htmlspecialchars(
                         <?php if (!empty($person['webp'])): ?>
                             <source type="image/webp" srcset="<?= $escape(almanar_asset($person['webp'])) ?>">
                         <?php endif; ?>
-                        <img src="<?= $escape(almanar_asset($person['image'])) ?>" width="24" height="24" alt="">
+                        <img src="<?= $escape(almanar_asset($person['image'])) ?>" loading="lazy" decoding="async" width="24" height="24" alt="">
                     </picture>
                     <span><?= $escape($person['name'] . ' ' . $person['kunya']) ?></span>
                 </p>

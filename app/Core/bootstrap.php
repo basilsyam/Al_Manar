@@ -144,6 +144,9 @@ function almanar_base_path(): string
 
 function almanar_asset(string $path): string
 {
+    if (preg_match('~\Auploads/scholarships/([a-f0-9]{32}\.(?:jpg|png|webp))\z~', $path, $match)) {
+        return almanar_base_path() . '/index.php?scholarship_image=' . $match[1];
+    }
     return almanar_base_path() . '/' . ltrim($path, '/');
 }
 

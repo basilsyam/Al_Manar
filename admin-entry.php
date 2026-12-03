@@ -152,6 +152,7 @@ if ($page === 'scholarship-create' || $page === 'scholarship-edit') {
 if ($page === 'category-manage') {
     header('Content-Type: application/json; charset=UTF-8');
     $message = CategoryController::handle($_POST);
+    \App\Modules\Scholarships\PublicLandingData::invalidate();
     // A message starting with "تم" indicates success.
     $ok = str_starts_with($message, 'تم');
     echo json_encode(['ok' => $ok, 'message' => $message], JSON_UNESCAPED_UNICODE);
@@ -161,6 +162,7 @@ if ($page === 'category-manage') {
 // نماذج التصنيفات ترسل طلباتها إلى لوحة الإدارة.
 if ($method === 'POST') {
     $_SESSION['category_message'] = CategoryController::handle($_POST);
+    \App\Modules\Scholarships\PublicLandingData::invalidate();
 
     header('Location: ' . almanar_admin_url('dashboard'), true, 303);
     exit;

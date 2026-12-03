@@ -1,3 +1,8 @@
+<?php
+$rootDir = dirname(__DIR__, 3);
+$contact = require $rootDir . '/config/about.php';
+$escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+?>
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -5,13 +10,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>دخول الإدارة | المنار</title>
-    <link rel="icon" href="<?= htmlspecialchars(almanar_asset('assets/images/almanar-logo.jpeg'), ENT_QUOTES, 'UTF-8') ?>">
+    <?php require $rootDir . '/includes/pwa-head.php'; ?>
     <link rel="stylesheet" href="<?= htmlspecialchars(almanar_asset('assets/fonts/cairo.css'), ENT_QUOTES, 'UTF-8') ?>">
     <link rel="stylesheet" href="<?= htmlspecialchars(almanar_asset('assets/fonts/heritage.css'), ENT_QUOTES, 'UTF-8') ?>">
     <link rel="stylesheet" href="<?= htmlspecialchars(almanar_asset('assets/css/admin.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= $escape(almanar_asset('assets/css/style.css')) ?>">
 </head>
-<body class="admin-login">
-    <main class="admin-wrap">
+<body class="admin-login" data-base-path="<?= $escape(almanar_base_path()) ?>">
+    <?php require $rootDir . '/includes/header.php'; ?>
+    <main class="admin-wrap" id="main-content">
         <section class="form-card login-box">
             <img class="admin-brand" src="<?= htmlspecialchars(almanar_asset('assets/images/almanar-logo-128.webp'), ENT_QUOTES, 'UTF-8') ?>" width="56" height="56" alt="">
             <h1>دخول إدارة المنار</h1>
@@ -41,6 +48,7 @@
             <a class="admin-back" href="<?= htmlspecialchars(almanar_url('/'), ENT_QUOTES, 'UTF-8') ?>">العودة إلى موقع المنار</a>
         </section>
     </main>
+    <?php require $rootDir . '/includes/footer.php'; ?>
     <script src="<?= htmlspecialchars(almanar_asset('assets/js/admin.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </body>
 </html>

@@ -96,14 +96,14 @@ final class CategoryRepository
             "SELECT c.id, c.category_type, c.name
              FROM categories AS c
              JOIN category_groups AS g ON g.slug = c.category_type
-             WHERE c.is_hidden = 0 AND g.is_hidden = 0 AND EXISTS (
+             WHERE c.is_hidden = 0 AND g.is_hidden = 0 AND (c.category_type = 'specialty' OR EXISTS (
                  SELECT 1
                  FROM scholarship_categories AS sc
                  JOIN scholarships AS s ON s.id = sc.scholarship_id
                  WHERE sc.category_id = c.id
                    AND s.status = 'published'
                    AND (s.expiry_mode = 'manual' OR s.deadline >= ?)
-             )
+             ))
              ORDER BY c.category_type, c.name"
         );
         $statement->execute([$today]);

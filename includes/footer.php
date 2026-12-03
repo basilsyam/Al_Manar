@@ -29,7 +29,7 @@ $footerIcon = static function (string $name): string {
 ?>
 <aside class="pwa-install-bar" id="pwa-install-bar" hidden aria-label="تثبيت تطبيق المنار">
     <div class="pwa-bar-body">
-        <img src="<?= $escape(almanar_asset('assets/images/icon-180.png')) ?>" width="40" height="40" alt="">
+        <img loading="lazy" decoding="async" src="<?= $escape(almanar_asset('assets/images/icon-180.png')) ?>" width="40" height="40" alt="">
         <div class="pwa-bar-copy">
             <strong>ثبّت تطبيق المنار</strong>
             <span>وصول أسرع للمنح على جوالك حتى مع ضعف الإنترنت</span>
@@ -61,11 +61,11 @@ $footerIcon = static function (string $name): string {
                     <div class="footer-avatars">
                         <picture class="footer-logo">
                             <source type="image/webp" srcset="<?= $escape(almanar_asset('assets/images/almanar-logo-128.webp')) ?>">
-                            <img src="<?= $escape(almanar_asset('assets/images/almanar-logo.jpeg')) ?>" width="44" height="44" alt="شعار منصة المنار">
+                            <img loading="lazy" decoding="async" src="<?= $escape(almanar_asset('assets/images/almanar-logo.jpeg')) ?>" width="44" height="44" alt="شعار منصة المنار">
                         </picture>
                         <picture class="footer-avatar">
                             <source type="image/webp" srcset="<?= $escape(almanar_asset('assets/images/manager-avatar-160.webp')) ?>">
-                            <img src="<?= $escape(almanar_asset('assets/images/manager-avatar.jpeg')) ?>" width="44" height="44" alt="صورة مدير المنصة د. محمود صادق">
+                            <img loading="lazy" decoding="async" src="<?= $escape(almanar_asset('assets/images/manager-avatar.jpeg')) ?>" width="44" height="44" alt="صورة مدير المنصة د. محمود صادق">
                         </picture>
                     </div>
                     <h2 id="footer-platform-heading" class="footer-heading">
@@ -115,7 +115,7 @@ $footerIcon = static function (string $name): string {
                 <div class="footer-dev-head">
                     <picture class="footer-avatar">
                         <source type="image/webp" srcset="<?= $escape(almanar_asset('assets/images/developer-avatar-160.webp')) ?>">
-                        <img src="<?= $escape(almanar_asset('assets/images/developer-avatar.jpeg')) ?>" width="44" height="44" alt="صورة مطوّر المنصة م. باسل عبد القادر صيام">
+                        <img loading="lazy" decoding="async" src="<?= $escape(almanar_asset('assets/images/developer-avatar.jpeg')) ?>" width="44" height="44" alt="صورة مطوّر المنصة م. باسل عبد القادر صيام">
                     </picture>
                     <h2 id="footer-developer-heading" class="footer-heading">
                         <?= $escape($developer['title'] ?? 'تطوير المنصة') ?>

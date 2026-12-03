@@ -211,13 +211,17 @@ const drainAdminSyncQueue = async () => {
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then((cache) => Promise.allSettled(
-                APP_SHELL.map((url) =>
-                    fetch(url, { cache: "no-cache" })
-                        .then((response) => (response && response.ok ? cache.put(url, response) : null))
-                        .catch(() => null)
-                )
-            ))
+            .then(async (cache) => {
+                for (const path of APP_SHELL) {
+                    const url = new URL(path.slice(1), self.registration.scope);
+                    try {
+                        const response = await fetch(url);
+                        if (response.ok) await cache.put(url, response);
+                    } catch {
+                        // Continue caching available resources when one is offline.
+                    }
+                }
+            })
             .then(() => self.skipWaiting())
     );
 });
@@ -354,19 +358,21 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 
-    if (relPath.startsWith("/uploads/scholarships/")) {
+    if (relPath.startsWith("/uploads/scholarships/") ||
+        (relPath === "/index.php" && request.destination === "image" && url.searchParams.has("scholarship_image"))) {
         event.respondWith((async () => {
             const mediaCache = await caches.open(MEDIA_CACHE);
             const cached = await mediaCache.match(request);
+            if (cached) return cached;
             const networkPromise = fetch(request)
                 .then((response) => {
-                    if (response && response.ok) {
+                    if (response && response.ok && response.headers.get("Content-Type")?.startsWith("image/")) {
                         mediaCache.put(request, response.clone());
                     }
                     return response;
                 })
                 .catch(() => cached);
-            return cached || networkPromise;
+            return networkPromise;
         })());
         return;
     }
@@ -391,6 +397,7 @@ self.addEventListener("fetch", (event) => {
         event.respondWith((async () => {
             const cache = await caches.open(CACHE_NAME);
             const cached = await cache.match(request);
+
             const networkPromise = fetch(request)
                 .then((response) => {
                     if (response && response.ok) {

@@ -116,7 +116,7 @@ if (!$isDetail) {
         <a class="back-link" href="<?= $escape($backToResultsUrl) ?>">العودة إلى نتائج البحث</a>
     </p>
 
-    <article class="detail-card" data-share-url="<?= $escape($ogUrl) ?>">
+    <article class="detail-card" data-share-url="<?= $escape($ogUrl) ?>" data-deadline="<?= $escape($scholarship['deadline'] ?? '') ?>">
         <div class="detail-hero-grid<?= $detailImage !== null ? ' has-media' : '' ?>">
             <?php if ($detailImage !== null): ?>
                 <div class="detail-media">
@@ -235,26 +235,25 @@ $select = static function (string $type) use ($categoryTypes, $groups, $filters,
     <?php
 };
 $mainTypes = array_values(array_filter(
-    ['country', 'funding'],
-    static fn(string $type): bool => isset($categoryTypes[$type]) && (!empty($groups[$type]) || isset($filters[$type]))
+    ['country', 'specialty', 'funding'],
+    static fn(string $type): bool => isset($categoryTypes[$type]) && ($type === 'specialty' || !empty($groups[$type]) || isset($filters[$type]))
 ));
 $extraTypes = array_values(array_filter(
-    array_diff(array_keys($categoryTypes), ['country', 'funding']),
+    array_diff(array_keys($categoryTypes), ['country', 'specialty', 'funding']),
     static fn(string $type): bool => !empty($groups[$type]) || isset($filters[$type])
 ));
 ?>
-<?php if ($mainTypes !== [] || $extraTypes !== []): ?>
 <form method="get" action="<?= $escape(almanar_url('/scholarships')) ?>#scholarships" class="search">
-<?php if ($mainTypes !== []): ?>
-<div class="fields"><?php foreach ($mainTypes as $mainType) { $select($mainType); } ?><button class="btn" type="submit">بحث</button></div>
-<?php elseif ($extraTypes !== []): ?>
-<div class="fields"><button class="btn" type="submit">بحث</button></div>
-<?php endif; ?>
+<div class="fields"><?php foreach ($mainTypes as $mainType) { $select($mainType); } ?>
+<label>آخر موعد للتقديم<select name="deadline_order">
+    <option value="">الأقرب أولًا</option>
+    <option value="farthest" <?= $sort === 'farthest' ? 'selected' : '' ?>>الأبعد أولًا</option>
+</select></label>
+<button class="btn" type="submit">بحث</button></div>
 <?php if ($extraTypes !== []): ?>
 <details <?= isset($filters['degree']) || isset($filters['specialty']) ? 'open' : '' ?>><summary>فلاتر إضافية</summary><div class="extra"><?php foreach ($extraTypes as $extraType) { $select($extraType); } ?></div></details>
 <?php endif; ?>
 </form>
-<?php endif; ?>
 
 <div id="scholarships-results" aria-live="polite">
     <?php require __DIR__ . '/list-results.php'; ?>

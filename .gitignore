@@ -9,6 +9,7 @@
 /storage/logs/*.lock
 /storage/backups/*.sql
 /storage/backups/*.sql.partial
+/storage/public-landing.json
 /uploads/scholarships/*.jpg
 /uploads/scholarships/*.jpeg
 /uploads/scholarships/*.png

@@ -32,7 +32,8 @@ final class PublicScholarshipRepository
         string $today,
         string $search,
         array $filters,
-        int $page
+        int $page,
+        bool $farthestFirst = false
     ): array {
         $conditions = [self::VISIBLE];
         $parameters = [$today];
@@ -75,7 +76,7 @@ final class PublicScholarshipRepository
                     WHEN s.deadline IS NULL THEN 1
                     ELSE 2
                 END ASC,
-                CASE WHEN s.deadline IS NOT NULL AND s.deadline >= ? THEN s.deadline END ASC,
+                CASE WHEN s.deadline IS NOT NULL AND s.deadline >= ? THEN s.deadline END ' . ($farthestFirst ? 'DESC' : 'ASC') . ',
                 s.published_at DESC,
                 s.id DESC
             LIMIT ? OFFSET ?
@@ -110,7 +111,7 @@ final class PublicScholarshipRepository
         $query = Database::connection()->prepare("SELECT sc.scholarship_id, c.category_type, c.name
             FROM scholarship_categories sc JOIN categories c ON c.id=sc.category_id
             JOIN category_groups g ON g.slug = c.category_type
-            WHERE sc.scholarship_id IN ($marks) AND c.category_type IN ('country', 'degree', 'funding')
+            WHERE sc.scholarship_id IN ($marks) AND c.category_type IN ('country', 'degree', 'funding', 'specialty')
               AND c.is_hidden = 0 AND g.is_hidden = 0
             ORDER BY c.name");
         $query->execute($ids);

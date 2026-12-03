@@ -87,8 +87,9 @@
             const deadlineExpired = Boolean(deadlineEl?.classList.contains("is-expired"));
             const imgEl = card.querySelector(".card-media img");
             const imageSrc = imgEl ? imgEl.getAttribute("src") : "";
-            const searchText = normalizeArabic([title, meta, fundings.join(" "), deadlineText].join(" "));
+            const searchText = normalizeArabic([title, meta, card.dataset.specialties, fundings.join(" "), deadlineText].join(" "));
             collected.push({
+                deadline: card.dataset.deadline || "",
                 key,
                 url: key,
                 title,
@@ -124,6 +125,7 @@
         const imageSrc = imgEl ? imgEl.getAttribute("src") : "";
         const searchText = normalizeArabic([title, provider, pills.join(" "), deadlineText, bodyText].join(" "));
         mergeCatalogEntries([{
+            deadline: detail.dataset.deadline || "",
             key,
             url: key,
             title,
@@ -286,6 +288,7 @@
     const extraDetails = form.querySelector("details");
 
     let activeController = null;
+    let displayedQuery = location.search;
     let showingOfflineFallback = false;
 
     const currentListPath = () => (
@@ -334,6 +337,7 @@
         const normQ = normalizeArabic(params.get("q") || "");
         const filterTerms = [];
         for (const select of selects) {
+            if (select.name === "deadline_order") continue;
             const val = params.get(select.name) || "";
             if (val !== "") {
                 const opt = Array.from(select.options).find((o) => o.value === val);
@@ -357,6 +361,10 @@
             return true;
         });
 
+        const direction = params.get("deadline_order") === "farthest" ? -1 : 1;
+        const deadlineGroup = (item) => item.deadlineExpired ? 2 : item.deadline ? 0 : 1;
+        filtered.sort((a, b) => deadlineGroup(a) - deadlineGroup(b)
+            || direction * (a.deadline || "").localeCompare(b.deadline || ""));
         const wrapper = document.createDocumentFragment();
         const head = document.createElement("div");
         head.className = "results-head";
@@ -440,6 +448,7 @@
             }
             const html = await response.text();
             results.innerHTML = html;
+            displayedQuery = new URL(targetUrl, location.href).search;
             showingOfflineFallback = false;
             collectCardsFromDom(results);
             window.setTimeout(warmDetailCacheIdle, 800);
@@ -514,8 +523,20 @@
         fetchResults(href, { pushHistory: true, scrollToSection: true });
     });
 
+    const syncSectionNav = () => {
+        const target = location.hash || (location.pathname.endsWith("/scholarships") ? "#scholarships" : "#intro");
+        for (const link of document.querySelectorAll('.mast .nav-link[href^="#"]')) {
+            const active = link.hash === target;
+            link.classList.toggle("is-active", active);
+            if (active) link.setAttribute("aria-current", "location");
+            else link.removeAttribute("aria-current");
+        }
+    };
+    syncSectionNav();
+    window.addEventListener("hashchange", syncSectionNav);
     window.addEventListener("popstate", () => {
         const currentUrl = window.location.href;
+        if (displayedQuery === location.search) return;
         syncFormFromUrl(currentUrl);
         fetchResults(currentUrl);
     });
