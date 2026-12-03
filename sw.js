@@ -4,32 +4,7 @@ const MEDIA_CACHE = "almanar-media-v1";
 const ADMIN_CACHE = "almanar-admin-v1";
 const ALLOWED_CACHES = [CACHE_NAME, PARTIAL_CACHE, MEDIA_CACHE];
 
-const APP_SHELL = [
-    "/",
-    "/scholarships",
-    "/about",
-    "/offline",
-    "/assets/css/style.css",
-    "/assets/css/card.css",
-    "/assets/css/select.css",
-    "/assets/css/admin.css",
-    "/assets/fonts/cairo.css",
-    "/assets/fonts/cairo-400.ttf",
-    "/assets/fonts/cairo-700.ttf",
-    "/assets/fonts/cairo-800.ttf",
-    "/assets/fonts/heritage.css",
-    "/assets/fonts/amiri-arabic-400.woff2",
-    "/assets/fonts/amiri-arabic-700.woff2",
-    "/assets/fonts/el-messiri-arabic-500.woff2",
-    "/assets/fonts/el-messiri-arabic-600.woff2",
-    "/assets/fonts/el-messiri-arabic-700.woff2",
-    "/assets/js/almanar-select.js",
-    "/assets/js/main.js",
-    "/assets/js/admin.js",
-    "/assets/images/almanar-logo-128.webp",
-    "/assets/images/icon-192.png",
-    "/assets/images/land-768.webp"
-];
+const APP_SHELL = ["/offline", "/assets/css/style.css", "/assets/js/main.js?v=startup2"];
 
 const IDB_NAME = "almanar_admin_offline";
 const IDB_VERSION = 1;
@@ -315,6 +290,7 @@ self.addEventListener("fetch", (event) => {
             const partialCache = await caches.open(PARTIAL_CACHE);
             try {
                 const response = await fetch(request);
+                if (response.status >= 500) return (await partialCache.match(request)) || response;
                 if (response && response.ok) {
                     partialCache.put(request, response.clone());
                 }
@@ -331,12 +307,13 @@ self.addEventListener("fetch", (event) => {
         event.respondWith((async () => {
             try {
                 const response = await fetch(request);
-                if (response && response.ok && !request.headers.get("X-Requested-With")) {
+                if (response.status >= 500) {
+                    const cache = await caches.open(CACHE_NAME);
+                    return (await cache.match(request)) || (await cache.match(`${scopePath}/offline`)) || response;
+                }
+                if (response.ok && !/no-store|private/i.test(response.headers.get("Cache-Control") || "")) {
                     const pageCache = await caches.open(CACHE_NAME);
-                    pageCache.put(request, response.clone());
-                    if (relPath === "/" || relPath === "/scholarships" || relPath === "/about") {
-                        pageCache.put(url.pathname, response.clone());
-                    }
+                    event.waitUntil(pageCache.put(request, response.clone()));
                 }
                 return response;
             } catch (_) {

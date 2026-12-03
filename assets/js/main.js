@@ -254,36 +254,6 @@
 
     collectCardsFromDom(results);
 
-    const warmDetailCacheIdle = async () => {
-        if (navigator.onLine === false || navigator.connection?.saveData || !("caches" in window)) {
-            return;
-        }
-        try {
-            const pageCache = await caches.open("almanar-pwa-v3");
-            const links = Array.from(results.querySelectorAll(".card-btn[href]")).slice(0, 6);
-            for (const link of links) {
-                if (navigator.onLine === false) {
-                    break;
-                }
-                const href = link.getAttribute("href");
-                if (!href) {
-                    continue;
-                }
-                const targetUrl = new URL(href, window.location.href).href;
-                if (await pageCache.match(targetUrl)) {
-                    continue;
-                }
-                const res = await fetch(targetUrl, { credentials: "same-origin" });
-                if (res && res.ok) {
-                    await pageCache.put(targetUrl, res);
-                }
-            }
-        } catch (_) {
-            // ignore idle pre-cache errors
-        }
-    };
-    window.setTimeout(warmDetailCacheIdle, 1500);
-
     const selects = Array.from(form.querySelectorAll("select"));
     const extraDetails = form.querySelector("details");
 
@@ -451,7 +421,6 @@
             displayedQuery = new URL(targetUrl, location.href).search;
             showingOfflineFallback = false;
             collectCardsFromDom(results);
-            window.setTimeout(warmDetailCacheIdle, 800);
 
             if (pushHistory) {
                 window.history.pushState(null, "", targetUrl);

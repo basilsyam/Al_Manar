@@ -160,4 +160,4 @@ $footerIcon = static function (string $name): string {
     </div>
 </footer>
 <script src="<?= $escape(almanar_asset('assets/js/almanar-select.js')) ?>" defer></script>
-<script src="<?= $escape(almanar_asset('assets/js/main.js')) ?>" defer></script>
+<script src="<?= $escape(almanar_asset('assets/js/main.js')) ?>?v=startup2" defer></script>

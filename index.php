@@ -71,8 +71,19 @@ if (!in_array($sort, ['', 'farthest'], true)) {
     $renderError(400, 'ترتيب غير صالح', 'اختر ترتيبًا من القائمة.');
 }
 
-if ($page === 'scholarships' && array_diff_key($_GET, ['page' => true]) === []) {
-    $landing = \App\Modules\Scholarships\PublicLandingData::get($today);
+$listParams = $_GET;
+if (in_array($listParams['i'] ?? null, ['1', '2', '3'], true)) {
+    unset($listParams['i']);
+}
+if ($page === 'scholarships' && array_diff_key($listParams, ['page' => true]) === []) {
+    try {
+        $landing = \App\Modules\Scholarships\PublicLandingData::get($today);
+    } catch (Throwable $error) {
+        report_failure($error);
+        header('Retry-After: 30');
+        header('Cache-Control: no-store');
+        $renderError(503, 'المنح غير متاحة مؤقتًا', 'تعذّر تحميل قائمة المنح الآن. حاول مرة أخرى بعد نصف دقيقة.');
+    }
     $categoryTypes = $landing['categoryTypes'];
     $groups = $landing['groups'];
     $cardCategories = $landing['cardCategories'];
