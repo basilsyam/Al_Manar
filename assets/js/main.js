@@ -438,7 +438,7 @@
             if (error && error.name === "AbortError") {
                 return;
             }
-            if (navigator.onLine === false || (error && (error.message === "OFFLINE" || error.message === "HTTP 503" || error.name === "TypeError"))) {
+            if (navigator.onLine === false || (error && (error.message === "OFFLINE" || error.name === "TypeError"))) {
                 renderOfflineSearchResults(targetUrl, pushHistory);
                 syncOfflineNotice();
                 return;

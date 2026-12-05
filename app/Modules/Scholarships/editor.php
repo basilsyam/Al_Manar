@@ -53,7 +53,6 @@ if ($method === 'POST') {
                 throw new FieldValidationException('أكّد حذف المنحة أولًا.', 'confirm_delete');
             }
             ScholarshipService::delete($id);
-            \App\Modules\Scholarships\PublicLandingData::invalidate();
             $_SESSION['scholarship_message'] = 'تم حذف المنحة.';
             header('Location: ' . almanar_admin_url('dashboard'), true, 303);
             exit;
@@ -79,7 +78,6 @@ if ($method === 'POST') {
         }
 
         ScholarshipService::save($id, $form, $_FILES['image'] ?? null);
-        \App\Modules\Scholarships\PublicLandingData::invalidate();
 
         $savedStatus = (string) ($form['status'] ?? 'draft');
         $_SESSION['scholarship_message'] = match ($savedStatus) {

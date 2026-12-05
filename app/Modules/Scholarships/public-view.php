@@ -234,15 +234,19 @@ $select = static function (string $type) use ($categoryTypes, $groups, $filters,
     </select></label>
     <?php
 };
+$specialtyTypes = array_keys(array_filter($categoryTypes, static fn(string $label): bool =>
+    in_array($label, ['التخصص', 'التخصصات', 'التخصص الدراسي', 'التخصصات الدراسية'], true)));
+$primaryTypes = array_unique(array_merge(['country', 'specialty'], $specialtyTypes, ['funding']));
 $mainTypes = array_values(array_filter(
-    ['country', 'specialty', 'funding'],
+    $primaryTypes,
     static fn(string $type): bool => isset($categoryTypes[$type]) && ($type === 'specialty' || !empty($groups[$type]) || isset($filters[$type]))
 ));
 $extraTypes = array_values(array_filter(
-    array_diff(array_keys($categoryTypes), ['country', 'specialty', 'funding']),
+    array_diff(array_keys($categoryTypes), $primaryTypes),
     static fn(string $type): bool => !empty($groups[$type]) || isset($filters[$type])
 ));
 ?>
+<?php if (empty($landingUnavailable)): ?>
 <form method="get" action="<?= $escape(almanar_url('/scholarships')) ?>#scholarships" class="search">
 <div class="fields"><?php foreach ($mainTypes as $mainType) { $select($mainType); } ?>
 <label>آخر موعد للتقديم<select name="deadline_order">
@@ -254,6 +258,7 @@ $extraTypes = array_values(array_filter(
 <details <?= isset($filters['degree']) || isset($filters['specialty']) ? 'open' : '' ?>><summary>فلاتر إضافية</summary><div class="extra"><?php foreach ($extraTypes as $extraType) { $select($extraType); } ?></div></details>
 <?php endif; ?>
 </form>
+<?php endif; ?>
 
 <div id="scholarships-results" aria-live="polite">
     <?php require __DIR__ . '/list-results.php'; ?>

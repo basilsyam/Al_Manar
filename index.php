@@ -82,7 +82,9 @@ if ($page === 'scholarships' && array_diff_key($listParams, ['page' => true]) ==
         report_failure($error);
         header('Retry-After: 30');
         header('Cache-Control: no-store');
-        $renderError(503, 'المنح غير متاحة مؤقتًا', 'تعذّر تحميل قائمة المنح الآن. حاول مرة أخرى بعد نصف دقيقة.');
+        http_response_code(503);
+        $landingUnavailable = true;
+        $landing = ['categoryTypes' => [], 'groups' => [], 'rows' => [], 'cardCategories' => []];
     }
     $categoryTypes = $landing['categoryTypes'];
     $groups = $landing['groups'];

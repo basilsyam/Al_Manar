@@ -10,6 +10,7 @@
 /storage/backups/*.sql
 /storage/backups/*.sql.partial
 /storage/public-landing.json
+/storage/sessions/
 /uploads/scholarships/*.jpg
 /uploads/scholarships/*.jpeg
 /uploads/scholarships/*.png

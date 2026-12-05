@@ -19,11 +19,14 @@ final class ScholarshipService
             ScholarshipImageService::removeUnused($image);
             throw $error;
         }
+        PublicLandingData::invalidate();
         ScholarshipImageService::removeUnused($previous);
     }
 
     public static function delete(int $id): void
     {
-        ScholarshipImageService::removeUnused(ScholarshipRepository::delete($id));
+        $image = ScholarshipRepository::delete($id);
+        PublicLandingData::invalidate();
+        ScholarshipImageService::removeUnused($image);
     }
 }

@@ -96,7 +96,8 @@ final class CategoryRepository
             "SELECT c.id, c.category_type, c.name
              FROM categories AS c
              JOIN category_groups AS g ON g.slug = c.category_type
-             WHERE c.is_hidden = 0 AND g.is_hidden = 0 AND (c.category_type = 'specialty' OR EXISTS (
+             WHERE c.is_hidden = 0 AND g.is_hidden = 0 AND (c.category_type = 'specialty'
+                 OR g.label IN ('التخصص', 'التخصصات', 'التخصص الدراسي', 'التخصصات الدراسية') OR EXISTS (
                  SELECT 1
                  FROM scholarship_categories AS sc
                  JOIN scholarships AS s ON s.id = sc.scholarship_id

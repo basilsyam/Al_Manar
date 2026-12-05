@@ -51,7 +51,7 @@ function almanar_ip_in_cidr(string $ip, string $cidr): bool
 
 function almanar_trusted_proxies(): array
 {
-    $env = getenv('ALMANAR_TRUSTED_PROXIES');
+    $env = function_exists('getenv') ? getenv('ALMANAR_TRUSTED_PROXIES') : false;
     if (is_string($env) && trim($env) !== '') {
         return array_values(array_filter(array_map('trim', explode(',', $env)), static fn(string $v): bool => $v !== ''));
     }
@@ -160,6 +160,29 @@ function almanar_url(string $path = '/', array $query = []): string
     return $url;
 }
 
+function almanar_start_session(bool $readOnly = false): bool
+{
+    $options = [
+        'use_strict_mode' => true,
+        'use_only_cookies' => true,
+        'cookie_httponly' => true,
+        'cookie_samesite' => 'Lax',
+        'cookie_secure' => almanar_is_https(),
+        'read_and_close' => $readOnly,
+    ];
+    if (@session_start($options)) {
+        return true;
+    }
+    if (session_module_name() !== 'files') {
+        return false;
+    }
+    $directory = dirname(__DIR__, 2) . '/storage/sessions';
+    if (!is_dir($directory) && !@mkdir($directory, 0700) && !is_dir($directory)) {
+        return false;
+    }
+    return @session_start($options + ['save_path' => $directory]);
+}
+
 function almanar_has_admin_session(): bool
 {
     if (PHP_SAPI === 'cli') {
@@ -184,14 +207,7 @@ function almanar_has_admin_session(): bool
         return false;
     }
 
-    $started = @session_start([
-        'use_strict_mode'  => true,
-        'use_only_cookies' => true,
-        'cookie_httponly'  => true,
-        'cookie_samesite'  => 'Lax',
-        'cookie_secure'    => almanar_is_https(),
-        'read_and_close'   => true,
-    ]);
+    $started = almanar_start_session(true);
     if (!$started) {
         return false;
     }

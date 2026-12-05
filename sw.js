@@ -305,20 +305,25 @@ self.addEventListener("fetch", (event) => {
 
     if (request.mode === "navigate") {
         event.respondWith((async () => {
+            const key = new URL(request.url);
+            if ((relPath === "/" || relPath === "/scholarships") && /^[123]$/.test(key.searchParams.get("i"))) {
+                key.searchParams.delete("i");
+            }
+            const pageKey = new Request(key.href, { headers: request.headers });
             try {
                 const response = await fetch(request);
                 if (response.status >= 500) {
-                    const cache = await caches.open(CACHE_NAME);
-                    return (await cache.match(request)) || (await cache.match(`${scopePath}/offline`)) || response;
+                    const saved = await caches.open(CACHE_NAME).then(cache => cache.match(pageKey)).catch(() => null);
+                    return saved || response;
                 }
                 if (response.ok && !/no-store|private/i.test(response.headers.get("Cache-Control") || "")) {
-                    const pageCache = await caches.open(CACHE_NAME);
-                    event.waitUntil(pageCache.put(request, response.clone()));
+                    const copy = response.clone();
+                    event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(pageKey, copy)).catch(() => {}));
                 }
                 return response;
             } catch (_) {
                 const pageCache = await caches.open(CACHE_NAME);
-                const exact = (await pageCache.match(request)) || (await pageCache.match(url.pathname));
+                const exact = await pageCache.match(pageKey);
                 if (exact) {
                     return exact;
                 }

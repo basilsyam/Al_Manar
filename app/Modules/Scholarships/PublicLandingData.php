@@ -18,7 +18,8 @@ final class PublicLandingData
 
     public static function get(string $today): array
     {
-        $cache = function_exists('flock') ? @fopen(self::CACHE_FILE, 'c+b') : false;
+        $cache = function_exists('flock') && function_exists('stream_get_contents') && function_exists('ftruncate')
+            ? @fopen(self::CACHE_FILE, 'c+b') : false;
         if (!$cache) {
             return self::load($today);
         }
@@ -29,7 +30,10 @@ final class PublicLandingData
                     return self::load($today);
                 }
                 rewind($cache);
-                $entry = json_decode(stream_get_contents($cache), true);
+                $entry = json_decode((string) stream_get_contents($cache), true);
+                if (($entry['retryAfter'] ?? 0) > time()) {
+                    throw new \RuntimeException('Public listing refresh is in backoff.');
+                }
                 $usable = ($entry['date'] ?? '') === $today
                     && isset($entry['data']['categoryTypes'], $entry['data']['groups'], $entry['data']['rows'], $entry['data']['cardCategories']);
                 if ($usable && ($entry['expires'] ?? 0) > time()) {
@@ -44,6 +48,10 @@ final class PublicLandingData
                 $entry = ['date' => $today, 'generated' => time(), 'expires' => time() + 300, 'data' => $data];
             } catch (\Throwable $error) {
                 if (!$usable || ($entry['generated'] ?? $entry['expires'] ?? 0) < time() - 900) {
+                    self::store($cache, [
+                        'retryAfter' => time() + 15,
+                        'diagnostic' => self::diagnostic($error),
+                    ]);
                     throw $error;
                 }
                 \report_failure($error);
@@ -51,14 +59,40 @@ final class PublicLandingData
                 $entry['generated'] ??= $entry['expires'];
                 $entry['expires'] = time() + 30;
             }
-            $json = json_encode($entry, JSON_THROW_ON_ERROR);
-            rewind($cache);
-            ftruncate($cache, 0);
-            fwrite($cache, $json);
-            fflush($cache);
+            self::store($cache, $entry);
             return $data;
         } finally {
             fclose($cache);
+        }
+    }
+
+    private static function diagnostic(\Throwable $error): array
+    {
+        $reason = match ($error->getMessage()) {
+            'Database configuration is incomplete.' => 'database-config-incomplete',
+            'Unsafe database credentials are forbidden outside local development.' => 'database-config-invalid',
+            'could not find driver' => 'pdo-driver-unavailable',
+            default => $error instanceof \PDOException ? 'database-error' : 'application-error',
+        };
+        return [
+            'reason' => $reason,
+            'driverCode' => $error instanceof \PDOException ? (int) ($error->errorInfo[1] ?? 0) : null,
+            'file' => basename($error->getFile()),
+            'line' => $error->getLine(),
+        ];
+    }
+
+    private static function store($cache, array $entry): void
+    {
+        // A restricted filesystem must not discard a successful database read.
+        try {
+            $json = json_encode($entry, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE);
+            if (rewind($cache) && ftruncate($cache, 0)) {
+                fwrite($cache, $json);
+                fflush($cache);
+            }
+        } catch (\Throwable $error) {
+            \report_failure($error);
         }
     }
 

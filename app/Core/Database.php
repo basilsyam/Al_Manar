@@ -27,7 +27,7 @@ final class Database
             }
 
             foreach (['database', 'host', 'port', 'username', 'password'] as $key) {
-                $value = getenv('ALMANAR_DB_' . strtoupper($key));
+                $value = function_exists('getenv') ? getenv('ALMANAR_DB_' . strtoupper($key)) : false;
                 if ($value !== false) {
                     $config[$key] = $key === 'port' ? (int) $value : $value;
                 }
@@ -39,7 +39,7 @@ final class Database
             $isLoopbackHost = in_array($host, ['127.0.0.1', 'localhost', '::1'], true);
             $httpHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
             $isRemoteHttp = $httpHost !== '' && !preg_match('/\A(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?\z/', $httpHost);
-            $isProdEnv = strtolower((string) (getenv('ALMANAR_ENV') ?: '')) === 'production';
+            $isProdEnv = function_exists('getenv') && strtolower((string) getenv('ALMANAR_ENV')) === 'production';
 
             if ($host === '' || empty($config['database']) || $username === '') {
                 throw new RuntimeException('Database configuration is incomplete.');

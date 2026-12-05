@@ -300,6 +300,7 @@ try {
     ]);
     $beFullId = (int)$db->query('SELECT MAX(id) FROM scholarships')->fetchColumn();
     $beImagePath = Records::find($beFullId)['image_path'];
+    $imageUrl = '/index.php?scholarship_image=' . basename($beImagePath);
     $generatedImages[] = $beImagePath;
     check($createResp[0] === 303 && is_string($beImagePath) && is_file($root . '/' . $beImagePath), 'create published scholarship with image via unified form');
 
@@ -318,7 +319,7 @@ try {
         'category_ids[2]' => $bachelor,
         'category_ids[3]' => $eng,
     ]);
-    check($badResp[0] === 200 && str_contains($badResp[1], 'field-error') && str_contains($badResp[1], $beImagePath), 'inline error preserves existing image and entered title');
+    check($badResp[0] === 200 && str_contains($badResp[1], 'field-error') && str_contains($badResp[1], $imageUrl) && str_contains($badResp[1], 'منحة الحكومة البلجيكية المعدلة'), 'inline error preserves existing image and entered title');
 
     $editResp = request("scholarship-edit&id=$beFullId", [
         'csrf' => token($badResp[1]),
@@ -363,7 +364,7 @@ try {
     $deId = (int)$db->query('SELECT MAX(id) FROM scholarships')->fetchColumn();
 
     $beOnlyHtml = request("scholarships&country=$country&q=" . rawurlencode('بلجيك'))[1];
-    check(str_contains($beOnlyHtml, 'منحة الحكومة البلجيكية المعدلة') && str_contains($beOnlyHtml, 'منحة بلجيكا للماجستير') && str_contains($beOnlyHtml, $beImagePath) && str_contains($beOnlyHtml, 'بلجيكا · بكالوريوس'), 'belgium filter shows both and renders card image and country-degree');
+    check(str_contains($beOnlyHtml, 'منحة الحكومة البلجيكية المعدلة') && str_contains($beOnlyHtml, 'منحة بلجيكا للماجستير') && str_contains($beOnlyHtml, $imageUrl) && str_contains($beOnlyHtml, 'بلجيكا · بكالوريوس'), 'belgium filter shows both and renders card image and country-degree');
 
     $beFullOnlyHtml = request("scholarships&country=$country&funding=$funding&q=" . rawurlencode('بلجيك'))[1];
     check(str_contains($beFullOnlyHtml, 'منحة الحكومة البلجيكية المعدلة') && !str_contains($beFullOnlyHtml, 'منحة بلجيكا للماجستير'), 'combined country and full funding excludes partial funding');
@@ -461,7 +462,7 @@ try {
     $db->prepare('INSERT INTO search_limits (bucket, started, hits) VALUES (?, ?, 90) ON DUPLICATE KEY UPDATE started = VALUES(started), hits = 90')
         ->execute([$searchBucket, time()]);
     check(request('/scholarships?q=' . rawurlencode('بلجيكا'))[0] === 429, 'search rate limit returns 429 when exceeded');
-    check(request('/')[0] === 429, 'homepage obeys public rate limit');
+    check(request('/')[0] === 200, 'cached landing remains available when search is rate limited');
     $db->exec('DELETE FROM search_limits');
     $db->prepare('DELETE FROM search_limits WHERE bucket = ?')->execute([$searchBucket]);
 
@@ -868,6 +869,22 @@ try {
     [, $newLoginPage] = request('login');
     check(request('login', ['csrf'=>token($newLoginPage),'username'=>'new_admin','password'=>'new-test-password-234'])[0] === 303,
         'new credentials log in');
+
+    $swiss = Categories::resolveOrCreate('country', 'سويسرا');
+    $uppsala = ['title'=>'منحة جامعة أوبسالا في السويد', 'description'=>'اختبار البلد',
+        'status'=>'published', 'expiry_mode'=>'manual', 'category_ids'=>[$swiss]];
+    Scholarships::save(null, $uppsala);
+    $uppsalaId = (int)$db->query('SELECT MAX(id) FROM scholarships')->fetchColumn();
+    Scholarships::save(null, array_replace($uppsala, ['title'=>'منحة جامعة سويسرية']));
+    $otherId = (int)$db->query('SELECT MAX(id) FROM scholarships')->fetchColumn();
+    Categories::setVisibility('group', 'specialty', true);
+    Categories::create('specialty', 'تخصص جديد غير مرتبط بمنحة');
+    $db->exec("DELETE FROM schema_migrations WHERE version='public_specialties_uppsala_20261205'");
+    check(request('dashboard')[0] === 200 && request('dashboard')[0] === 200, 'catalog update can be revisited');
+    $countryLinks = Listing::cardCategories([$uppsalaId, $otherId]);
+    check($countryLinks[$uppsalaId]['country'] === ['السويد'] && $countryLinks[$otherId]['country'] === ['سويسرا'],
+        'correct only Uppsala country links');
+    check(str_contains(request('/')[1], 'تخصص جديد غير مرتبط بمنحة'), 'admin specialty visible before first assignment');
 } catch (Throwable $error) {
     fwrite(STDERR, 'FAIL ' . get_class($error) . ' at ' . basename($error->getFile()) . ':' . $error->getLine() . ($error instanceof RuntimeException && !$error instanceof PDOException ? ' '.$error->getMessage() : '') . "\n");
     $result = 1;

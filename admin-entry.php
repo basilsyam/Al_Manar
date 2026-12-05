@@ -11,19 +11,18 @@ use App\Modules\Scholarships\ScholarshipRepository;
 
 require_once __DIR__ . '/app/Core/bootstrap.php';
 
-if (!session_start([
-    'use_strict_mode' => true,
-    'use_only_cookies' => true,
-    'cookie_httponly' => true,
-    'cookie_samesite' => 'Lax',
-    'cookie_secure'   => almanar_is_https(),
-])) {
-    throw new RuntimeException('Session unavailable');
-}
-
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 header('X-Robots-Tag: noindex, nofollow, noarchive');
+
+if (!almanar_start_session()) {
+    http_response_code(503);
+    $statusCode = 503;
+    $errorTitle = 'تعذّر بدء جلسة الإدارة';
+    $errorMessage = 'تعذّر حفظ الجلسة على الخادم. رمز المتابعة: LOGIN-SESSION.';
+    require __DIR__ . '/app/Views/error.php';
+    exit;
+}
 
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 
@@ -70,22 +69,28 @@ if ($page === 'logout') {
 if ($page === 'login') {
     $error = '';
 
-    if ($method === 'POST' && !Auth::isLoggedIn()) {
-        $username = $_POST['username'] ?? null;
-        $password = $_POST['password'] ?? null;
-
-        if (
-            !is_string($username)
-            || !is_string($password)
-            || !Auth::login($username, $password)
-        ) {
-            $error = Auth::lastFailure() === 'rate_limited'
-                ? 'تم تجاوز الحد المسموح من محاولات الدخول. انتظر 15 دقيقة ثم حاول مجددًا.'
-                : 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+    try {
+        $authenticated = Auth::isLoggedIn();
+        if (!$authenticated && $method === 'POST') {
+            $username = $_POST['username'] ?? null;
+            $password = $_POST['password'] ?? null;
+            $authenticated = is_string($username) && is_string($password) && Auth::login($username, $password);
+            if (!$authenticated) {
+                $error = Auth::lastFailure() === 'rate_limited'
+                    ? 'تم تجاوز الحد المسموح من محاولات الدخول. انتظر 15 دقيقة ثم حاول مجددًا.'
+                    : 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+            }
         }
+    } catch (Throwable $exception) {
+        report_failure($exception);
+        http_response_code(503);
+        header('Retry-After: 30');
+        $authenticated = false;
+        $code = $exception instanceof PDOException ? 'DB-' . (int) ($exception->errorInfo[1] ?? 0) : 'SERVICE';
+        $error = 'تعذّر التحقق من الحساب الآن. رمز المتابعة: LOGIN-' . $code;
     }
 
-    if (Auth::isLoggedIn()) {
+    if ($authenticated) {
         header('Location: ' . almanar_admin_url('dashboard'), true, 303);
         exit;
     }
@@ -100,6 +105,9 @@ if (!Auth::isLoggedIn()) {
     exit;
 }
 
+if ($page === 'dashboard' && $method === 'GET') {
+    \App\Modules\Scholarships\PublicCatalogUpdate::apply();
+}
 ScholarshipRepository::archiveExpired((new DateTimeImmutable('now', new DateTimeZone('Asia/Hebron')))->format('Y-m-d'));
 
 if ($page === 'account') {

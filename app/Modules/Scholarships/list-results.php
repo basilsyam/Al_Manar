@@ -1,3 +1,11 @@
+<?php if (!empty($landingUnavailable)): ?>
+    <div class="empty" role="status">
+        <h2>تعذّر تحديث قائمة المنح</h2>
+        <p>حاول مرة ثانية بعد نصف دقيقة.</p>
+        <a class="btn" href="<?= $escape(almanar_url('/scholarships')) ?>#scholarships">إعادة تحميل المنح</a>
+    </div>
+    <?php return; ?>
+<?php endif; ?>
 <div class="results-head">
     <h2><?= $filters || $search !== '' ? 'نتائج البحث' : 'أحدث المنح' ?></h2>
     <?php if ($filters || $search !== ''): ?>
