@@ -41,12 +41,8 @@
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: center 25%;
-    transition: transform .42s cubic-bezier(.22, 1, .36, 1);
-}
-.scholarship-card:not(.is-preview):hover .card-media img {
-    transform: scale(1.035);
+    object-fit: contain;
+    object-position: center;
 }
 .card-media [hidden],
 .card-body [hidden] {
@@ -179,12 +175,11 @@
 }
 .card-btn:active { transform: translateY(0) scale(.985); }
 @media (prefers-reduced-motion: reduce) {
-    .scholarship-card, .card-media img, .funding-pill, .card-btn {
+    .scholarship-card, .funding-pill, .card-btn {
         transition: none;
         animation: none;
     }
     .scholarship-card:hover,
-    .scholarship-card:not(.is-preview):hover .card-media img,
     .card-btn:hover,
     .card-btn:active { transform: none; }
 }
