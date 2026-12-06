@@ -387,7 +387,7 @@ try {
         'expiry_mode' => 'manual',
         'submit_action' => 'publish',
         'new_categories_text[country]' => 'هولندا، بلجيكا',
-        'new_categories_text[specialty]' => 'ذكاء اصطناعي، أمن سيبراني',
+        'new_categories_text[specialty]' => '* ذكاء اصطناعي * أمن سيبراني',
         'new_categories[degree][0]' => 'دبلوم عالي',
     ]);
     $nlId = (int)$db->query('SELECT MAX(id) FROM scholarships')->fetchColumn();
@@ -424,7 +424,7 @@ try {
         && $aboutCode === 200 && str_contains($aboutBody, 'وفاءً لروحيهما')
         && $offCode === 200 && str_contains($offBody, 'عدم الاتصال')
         && $manCode === 200 && str_contains($manBody, '"display": "standalone"')
-        && $swCode === 200 && str_contains($swBody, 'almanar-pwa-v3'), 'clean public routes and PWA assets');
+        && $swCode === 200 && str_contains($swBody, 'almanar-pwa-v4'), 'clean public routes and PWA assets');
 
     foreach (['/index.php?page=login', '/index.php?page=dashboard', '/admin', '/admin.php', '/admin-entry.php', '/config/about.php', '/app/Core/bootstrap.php'] as $blocked) {
         [$blockedCode] = request($blocked);
@@ -596,7 +596,7 @@ try {
     );
     [, $publicSelectorsHtml] = request('/');
     check(
-        !str_contains($publicSelectorsHtml, 'name="q"')
+        str_contains($publicSelectorsHtml, 'name="q"')
         && in_array('تركيا نشطة', $activeCountries, true)
         && !in_array('قطر غير المستخدمة', $activeCountries, true)
         && !in_array('السويد مسودة', $activeCountries, true)
@@ -605,7 +605,7 @@ try {
         && !str_contains($publicSelectorsHtml, 'قطر غير المستخدمة')
         && !str_contains($publicSelectorsHtml, 'السويد مسودة')
         && !str_contains($publicSelectorsHtml, 'النرويج منتهية'),
-        'public selectors show active published categories only without text search input'
+        'public selectors show active published categories with title search input'
     );
 
     Scholarships::save($turkeyId, [
@@ -881,6 +881,16 @@ try {
     Categories::create('specialty', 'تخصص جديد غير مرتبط بمنحة');
     $db->exec("DELETE FROM schema_migrations WHERE version='public_specialties_uppsala_20261205'");
     check(request('dashboard')[0] === 200 && request('dashboard')[0] === 200, 'catalog update can be revisited');
+    $db->exec("INSERT INTO categories (category_type,name) VALUES ('specialty','* العلوم البيئية * علم الأحياء * إدارة الموارد المائية')");
+    $packedId = (int) $db->lastInsertId();
+    $db->prepare('INSERT INTO scholarship_categories (scholarship_id, category_id) VALUES (?,?)')->execute([$uppsalaId, $packedId]);
+    $db->exec("DELETE FROM schema_migrations WHERE version='split_specialties_20261206'");
+    check(request('dashboard')[0] === 200 && request('dashboard')[0] === 200, 'split existing specialty list once');
+    foreach (['العلوم البيئية','علم الأحياء','إدارة الموارد المائية'] as $part) {
+        $partId = (int) $db->query("SELECT id FROM categories WHERE category_type='specialty' AND name=".$db->quote($part))->fetchColumn();
+        check($partId > 0 && array_column(Listing::search($testToday,'أوبسالا',['specialty'=>$partId],1),'id') == [$uppsalaId], 'search with each migrated specialty');
+    }
+    check(!$db->query("SELECT id FROM categories WHERE id=$packedId")->fetchColumn(), 'combined specialty removed');
     $countryLinks = Listing::cardCategories([$uppsalaId, $otherId]);
     check($countryLinks[$uppsalaId]['country'] === ['السويد'] && $countryLinks[$otherId]['country'] === ['سويسرا'],
         'correct only Uppsala country links');

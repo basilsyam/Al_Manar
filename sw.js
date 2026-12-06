@@ -1,5 +1,5 @@
-const CACHE_NAME = "almanar-pwa-v3";
-const PARTIAL_CACHE = "almanar-partials-v3";
+const CACHE_NAME = "almanar-pwa-v4";
+const PARTIAL_CACHE = "almanar-partials-v4";
 const MEDIA_CACHE = "almanar-media-v1";
 const ADMIN_CACHE = "almanar-admin-v1";
 const ALLOWED_CACHES = [CACHE_NAME, PARTIAL_CACHE, MEDIA_CACHE];

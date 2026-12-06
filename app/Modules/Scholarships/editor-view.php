@@ -48,7 +48,7 @@ foreach (['country', 'degree', 'funding'] as $type) {
         }
     }
     if (is_string($postedNewText[$type] ?? null)) {
-        foreach (preg_split('/[,،]+/u', $postedNewText[$type]) ?: [] as $part) {
+        foreach (\App\Modules\Categories\CategoryRepository::splitNames($postedNewText[$type]) as $part) {
             $cleanPart = trim($part);
             if ($cleanPart !== '' && !in_array($cleanPart, $previewCats[$type], true)) {
                 $previewCats[$type][] = $cleanPart;
@@ -349,7 +349,6 @@ $selectedExpiry = ($form['expiry_mode'] ?? 'manual') === 'automatic' ? 'automati
                                 id="new-cat-<?= $escape($type) ?>"
                                 name="new_categories_text[<?= $escape($type) ?>]"
                                 type="text"
-                                maxlength="150"
                                 list="datalist-<?= $escape($type) ?>"
                                 placeholder="<?= $escape($placeholder) ?>"
                                 value="<?= $escape($typedValue) ?>"
@@ -561,7 +560,7 @@ $selectedExpiry = ($form['expiry_mode'] ?? 'manual') === 'automatic' ? 'automati
         </section>
     <?php endif; ?>
 </main>
-<script src="<?= $escape(almanar_asset('assets/js/almanar-select.js')) ?>" defer></script>
-<script src="<?= $escape(almanar_asset('assets/js/admin.js')) ?>" defer></script>
+<script src="<?= $escape(almanar_asset('assets/js/almanar-select.js')) ?>?v=2" defer></script>
+<script src="<?= $escape(almanar_asset('assets/js/admin.js')) ?>?v=filters3" defer></script>
 </body>
 </html>

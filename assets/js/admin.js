@@ -492,7 +492,7 @@
                 if (!type || !byType[type]) {
                     continue;
                 }
-                for (const part of input.value.split(/[,،]+/)) {
+                for (const part of input.value.split(/[,،;؛*•●▪\r\n]+/)) {
                     const name = part.trim().replace(/\s+/g, " ");
                     if (name && !seen[type].has(name)) {
                         seen[type].add(name);
@@ -605,13 +605,23 @@
             }
         });
 
+        form.addEventListener("paste", (event) => {
+            const input = event.target;
+            const pasted = event.clipboardData?.getData("text/plain") || "";
+            if (input.matches("[data-new-category-input]") && /[\r\n]/.test(pasted)) {
+                event.preventDefault();
+                input.setRangeText(pasted.replace(/[\r\n]+/g, "، "), input.selectionStart, input.selectionEnd, "end");
+                input.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+        });
+
         const addTypedCategories = (type) => {
             const input = form.querySelector(`[data-new-category-input="${type}"]`);
             const grid = form.querySelector(`[data-category-grid="${type}"]`);
             if (!input || !grid) {
                 return;
             }
-            const parts = input.value.split(/[,،]+/);
+            const parts = input.value.split(/[,،;؛*•●▪\r\n]+/);
             for (const raw of parts) {
                 const name = raw.trim().replace(/\s+/g, " ");
                 if (!name) {
@@ -700,7 +710,6 @@
             textInput.id = `new-cat-${tempKey}`;
             textInput.name = `new_categories_text[${tempKey}]`;
             textInput.type = "text";
-            textInput.maxLength = 150;
             textInput.placeholder = `أضف عناصر داخل ${label}...`;
             textInput.dataset.newCategoryInput = tempKey;
 

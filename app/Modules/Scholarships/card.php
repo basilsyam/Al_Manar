@@ -107,7 +107,7 @@ function almanar_render_scholarship_card(array $card, callable $escape, bool $is
     $metaLine = implode(' · ', $metaParts);
     $expired = !empty($card['deadline_expired']);
     ?>
-    <article class="scholarship-card<?= $isPreview ? ' is-preview' : '' ?>" data-deadline="<?= $escape($card['deadline'] ?? '') ?>" data-specialties="<?= $escape(implode('، ', $card['specialties'] ?? [])) ?>"<?= $isPreview ? ' id="admin-card-preview"' : '' ?>>
+    <article class="scholarship-card<?= $isPreview ? ' is-preview' : '' ?>" data-deadline="<?= $escape($card['deadline'] ?? '') ?>" data-categories="<?= $escape(json_encode($card['categories'] ?? [], JSON_UNESCAPED_UNICODE)) ?>" data-specialties="<?= $escape(implode('، ', $card['specialties'] ?? [])) ?>"<?= $isPreview ? ' id="admin-card-preview"' : '' ?>>
         <div class="card-media">
             <?php if ($isPreview): ?>
                 <img

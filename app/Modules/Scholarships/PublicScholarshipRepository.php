@@ -111,7 +111,7 @@ final class PublicScholarshipRepository
         $query = Database::connection()->prepare("SELECT sc.scholarship_id, c.category_type, c.name
             FROM scholarship_categories sc JOIN categories c ON c.id=sc.category_id
             JOIN category_groups g ON g.slug = c.category_type
-            WHERE sc.scholarship_id IN ($marks) AND c.category_type IN ('country', 'degree', 'funding', 'specialty')
+            WHERE sc.scholarship_id IN ($marks)
               AND c.is_hidden = 0 AND g.is_hidden = 0
             ORDER BY c.name");
         $query->execute($ids);

@@ -116,7 +116,7 @@ if (!$isDetail) {
         <a class="back-link" href="<?= $escape($backToResultsUrl) ?>">العودة إلى نتائج البحث</a>
     </p>
 
-    <article class="detail-card" data-share-url="<?= $escape($ogUrl) ?>" data-deadline="<?= $escape($scholarship['deadline'] ?? '') ?>">
+    <article class="detail-card" data-categories="<?= $escape(json_encode($groupedCats, JSON_UNESCAPED_UNICODE)) ?>" data-share-url="<?= $escape($ogUrl) ?>" data-deadline="<?= $escape($scholarship['deadline'] ?? '') ?>">
         <div class="detail-hero-grid<?= $detailImage !== null ? ' has-media' : '' ?>">
             <?php if ($detailImage !== null): ?>
                 <div class="detail-media">
@@ -248,14 +248,14 @@ $extraTypes = array_values(array_filter(
 ?>
 <?php if (empty($landingUnavailable)): ?>
 <form method="get" action="<?= $escape(almanar_url('/scholarships')) ?>#scholarships" class="search">
-<div class="fields"><?php foreach ($mainTypes as $mainType) { $select($mainType); } ?>
+<div class="fields"><label>بحث باسم المنحة<input name="q" type="search" maxlength="<?= max(20, (int) (almanar_app_config()['max_search_length'] ?? 150)) ?>" value="<?= $escape($search) ?>"></label><?php foreach ($mainTypes as $mainType) { $select($mainType); } ?>
 <label>آخر موعد للتقديم<select name="deadline_order">
     <option value="">الأقرب أولًا</option>
     <option value="farthest" <?= $sort === 'farthest' ? 'selected' : '' ?>>الأبعد أولًا</option>
 </select></label>
 <button class="btn" type="submit">بحث</button></div>
 <?php if ($extraTypes !== []): ?>
-<details <?= isset($filters['degree']) || isset($filters['specialty']) ? 'open' : '' ?>><summary>فلاتر إضافية</summary><div class="extra"><?php foreach ($extraTypes as $extraType) { $select($extraType); } ?></div></details>
+<details <?= array_intersect($extraTypes, array_keys($filters)) ? 'open' : '' ?>><summary>فلاتر إضافية</summary><div class="extra"><?php foreach ($extraTypes as $extraType) { $select($extraType); } ?></div></details>
 <?php endif; ?>
 </form>
 <?php endif; ?>

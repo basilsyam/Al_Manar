@@ -197,7 +197,7 @@ final class ScholarshipValidator
                 if (!preg_match('//u', $rawText)) {
                     throw new FieldValidationException('النص غير صالح في التصنيفات.', 'category_ids');
                 }
-                $parts = preg_split('/[,،]+/u', $rawText) ?: [];
+                $parts = CategoryRepository::splitNames($rawText);
                 foreach ($parts as $part) {
                     $name = preg_replace('/\s+/u', ' ', trim($part)) ?? trim($part);
                     if ($name === '') {

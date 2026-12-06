@@ -30,6 +30,7 @@
             almanar_render_scholarship_card([
                 'title'            => $row['title'],
                 'deadline'         => $row['deadline'],
+                'categories'       => $cats,
                 'specialties'      => $cats['specialty'] ?? [],
                 'image_path'       => ($img = $validImagePath($row['image_path'] ?? null)) !== null ? almanar_asset($img) : null,
                 'countries'        => $cats['country'] ?? [],

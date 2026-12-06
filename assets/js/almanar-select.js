@@ -117,6 +117,7 @@
             li.appendChild(createSvg("20 6 9 17 4 12", "almanar-select-check"));
 
             li.addEventListener("click", (event) => {
+                event.preventDefault();
                 event.stopPropagation();
                 chooseOption(idx);
             });

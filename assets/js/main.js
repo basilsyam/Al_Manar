@@ -89,6 +89,7 @@
             const imageSrc = imgEl ? imgEl.getAttribute("src") : "";
             const searchText = normalizeArabic([title, meta, card.dataset.specialties, fundings.join(" "), deadlineText].join(" "));
             collected.push({
+                ...(card.dataset.categories && {categories: JSON.parse(card.dataset.categories)}),
                 deadline: card.dataset.deadline || "",
                 key,
                 url: key,
@@ -125,6 +126,7 @@
         const imageSrc = imgEl ? imgEl.getAttribute("src") : "";
         const searchText = normalizeArabic([title, provider, pills.join(" "), deadlineText, bodyText].join(" "));
         mergeCatalogEntries([{
+            ...(detail.dataset.categories && {categories: JSON.parse(detail.dataset.categories)}),
             deadline: detail.dataset.deadline || "",
             key,
             url: key,
@@ -255,6 +257,7 @@
     collectCardsFromDom(results);
 
     const selects = Array.from(form.querySelectorAll("select"));
+    const searchInput = form.elements.namedItem("q");
     const extraDetails = form.querySelector("details");
 
     let activeController = null;
@@ -276,6 +279,7 @@
             }
         }
 
+        if (searchInput?.value.trim()) params.set("q", searchInput.value.trim());
         if (pageNumber > 1) {
             params.set("n", String(pageNumber));
         }
@@ -287,12 +291,13 @@
     const syncFormFromUrl = (urlString) => {
         const parsed = new URL(urlString, window.location.href);
         const params = parsed.searchParams;
+        if (searchInput) searchInput.value = params.get("q") || "";
         let hasExtra = false;
         for (const select of selects) {
             const val = params.get(select.name) || "";
             select.value = val;
             select.dispatchEvent(new Event("almanar:sync"));
-            if ((select.name === "degree" || select.name === "specialty") && val !== "") {
+            if (extraDetails?.contains(select) && val !== "") {
                 hasExtra = true;
             }
         }
@@ -312,19 +317,18 @@
             if (val !== "") {
                 const opt = Array.from(select.options).find((o) => o.value === val);
                 if (opt && opt.textContent.trim()) {
-                    filterTerms.push(normalizeArabic(opt.textContent));
+                    filterTerms.push([select.name, opt.textContent.trim()]);
                 }
             }
         }
 
         const allSaved = readCatalog();
         const filtered = allSaved.filter((item) => {
-            const hay = item.searchText || normalizeArabic([item.title, item.meta, (item.fundings || []).join(" ")].join(" "));
-            if (normQ && !hay.includes(normQ)) {
+            if (normQ && !normalizeArabic(item.title).includes(normQ)) {
                 return false;
             }
-            for (const term of filterTerms) {
-                if (term && !hay.includes(term)) {
+            for (const [group, name] of filterTerms) {
+                if (!item.categories?.[group]?.includes(name)) {
                     return false;
                 }
             }

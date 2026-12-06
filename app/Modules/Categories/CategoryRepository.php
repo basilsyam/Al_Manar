@@ -112,6 +112,12 @@ final class CategoryRepository
         return $statement->fetchAll();
     }
 
+    public static function splitNames(string $input): array
+    {
+        $parts = preg_split('/[,،;؛*•●▪\r\n]+/u', $input) ?: [];
+        return array_values(array_unique(array_filter(array_map('trim', $parts), 'strlen')));
+    }
+
     public static function create(string $type, string $name): void
     {
         $name = self::name($name);
@@ -158,6 +164,9 @@ final class CategoryRepository
     private static function name(string $name): string
     {
         $name = trim($name);
+        if (self::splitNames($name) !== [$name]) {
+            throw new InvalidArgumentException('أدخل خيارًا واحدًا في كل مرة.');
+        }
         if (preg_match('/\A.{1,150}\z/u', $name) !== 1) {
             throw new InvalidArgumentException('اكتب اسمًا من حرف واحد إلى 150 حرفًا.');
         }

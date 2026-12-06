@@ -109,7 +109,7 @@ if ($dashboardPartial) {
         <button class="btn-ghost" type="submit">تسجيل الخروج</button>
     </form>
 </main>
-<script src="<?= htmlspecialchars(almanar_asset('assets/js/almanar-select.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
+<script src="<?= htmlspecialchars(almanar_asset('assets/js/almanar-select.js'), ENT_QUOTES, 'UTF-8') ?>?v=2" defer></script>
 <script src="<?= htmlspecialchars(almanar_asset('assets/js/admin.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </body>
 </html>
